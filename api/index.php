@@ -2,6 +2,8 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/community.php';
 
 ini_set('display_errors', '0');
 ini_set('log_errors', '1');
@@ -50,9 +52,6 @@ function readInput(): array
     }
     return $input;
 }
-
-require_once __DIR__ . '/auth.php';
-require_once __DIR__ . '/community.php';
 
 function cleanInput(array $input, string $resource): array
 {
@@ -226,6 +225,18 @@ function insertAccessPoints(PDO $pdo, int $routeId, array $points): void
             $point['longitude'],
         ]);
     }
+}
+
+function apiFailurePayload(Throwable $error, string $message): array
+{
+    $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+    $remoteAddress = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+    $isLocalRequest = in_array($remoteAddress, ['127.0.0.1', '::1'], true)
+        && preg_match('/^(localhost|127\.0\.0\.1)(:\d+)?$/', $host) === 1;
+    if ($isLocalRequest && getenv('SMART_KOLONG_DEBUG') === '1') {
+        return ['error' => $message, 'debug' => $error->getMessage()];
+    }
+    return ['error' => $message];
 }
 
 try {
@@ -582,8 +593,11 @@ try {
         respond(['error' => 'Email atau username sudah digunakan.'], 409);
     }
     error_log('Smart-Kolong database error: ' . $error->getMessage());
-    respond(['error' => 'Layanan database tidak dapat memproses permintaan. Periksa konfigurasi dan skema database smart_kolong.'], 500);
+    respond(apiFailurePayload(
+        $error,
+        'Layanan database tidak dapat memproses permintaan. Periksa konfigurasi dan skema database smart_kolong.',
+    ), 500);
 } catch (Throwable $error) {
     error_log('Smart-Kolong API error: ' . $error->getMessage());
-    respond(['error' => 'Terjadi kesalahan internal pada API.'], 500);
+    respond(apiFailurePayload($error, 'Terjadi kesalahan internal pada API.'), 500);
 }

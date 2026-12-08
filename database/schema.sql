@@ -18,7 +18,6 @@ CREATE TABLE IF NOT EXISTS users (
   UNIQUE KEY uq_users_email (email),
   UNIQUE KEY uq_users_username (username)
 ) ENGINE=InnoDB;
-) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS kolong (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,

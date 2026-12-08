@@ -39,9 +39,11 @@ export async function apiRequest(resource, options = {}) {
   const payload = await response.json().catch(() => ({}));
   if (typeof payload.csrf_token === "string") csrfToken = payload.csrf_token;
   if (!response.ok || payload.error) {
+    const developmentDetail = import.meta.env.DEV && typeof payload.debug === "string"
+      ? `\nDetail development: ${payload.debug}`
+      : "";
     throw new Error(
-      payload.error ||
-        `API merespons HTTP ${response.status}. Periksa endpoint dan konfigurasi backend.`,
+      `${payload.error || `API merespons HTTP ${response.status}. Periksa endpoint dan konfigurasi backend.`}${developmentDetail}`,
     );
   }
   return payload;
