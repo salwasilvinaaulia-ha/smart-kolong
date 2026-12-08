@@ -1,0 +1,211 @@
+{
+  "source": "https://sda.pu.go.id/assets/uploads/files/2022_Pola%20PSDA%20WS%20Bangka.pdf",
+  "publication_year": 2022,
+  "data_year": 2021,
+  "table": "Tabel 2-23",
+  "records": [
+    {
+      "row": 1,
+      "nama": "Kolong Menkiong",
+      "kabupaten": "Bangka Barat",
+      "kecamatan": "Mentok",
+      "latitude_dms": "2°1'38.388\"S",
+      "longitude_dms": "105°14'16.971\"E",
+      "kapasitas_air_m3_detik": 0.04
+    },
+    {
+      "row": 2,
+      "nama": "Kolong Menjelang",
+      "kabupaten": "Bangka Barat",
+      "kecamatan": "Mentok",
+      "latitude_dms": "2°2'51.725\"S",
+      "longitude_dms": "105°8'33.715\"E",
+      "kapasitas_air_m3_detik": 0.04
+    },
+    {
+      "row": 9,
+      "nama": "Kolong Teluk Bayur",
+      "kabupaten": "Pangkalpinang",
+      "kecamatan": "Rangkui",
+      "latitude_dms": "2°6'54.91\"S",
+      "longitude_dms": "106°7'47.989\"E",
+      "kapasitas_air_m3_detik": 0.05
+    },
+    {
+      "row": 10,
+      "nama": "Kolong Gudang Padi",
+      "kabupaten": "Pangkalpinang",
+      "kecamatan": "Rangkui",
+      "latitude_dms": "2°7'49.62\"S",
+      "longitude_dms": "106°7'6.607\"E",
+      "kapasitas_air_m3_detik": 0.05,
+      "catatan": "Koordinat identik dengan Kolong Spirtus pada tabel sumber; perlu verifikasi."
+    },
+    {
+      "row": 11,
+      "nama": "Kolong Spirtus",
+      "kabupaten": "Pangkalpinang",
+      "kecamatan": "Rangkui",
+      "latitude_dms": "2°7'49.62\"S",
+      "longitude_dms": "106°7'6.607\"E",
+      "kapasitas_air_m3_detik": 0.07,
+      "catatan": "Koordinat identik dengan Kolong Gudang Padi pada tabel sumber; perlu verifikasi."
+    },
+    {
+      "row": 12,
+      "nama": "Kolong Kunyit",
+      "kabupaten": "Bangka Selatan",
+      "kecamatan": "Toboali",
+      "latitude_dms": "3°0'8.143\"S",
+      "longitude_dms": "106°29'13.531\"E",
+      "kapasitas_air_m3_detik": 0.05
+    },
+    {
+      "row": 13,
+      "nama": "Kolong Ramadan",
+      "kabupaten": "Bangka Selatan",
+      "kecamatan": "Tukak Sadai",
+      "latitude_dms": "3°1'31.549\"S",
+      "longitude_dms": "106°37'50.51\"E",
+      "kapasitas_air_m3_detik": 0.05
+    },
+    {
+      "row": 14,
+      "nama": "Kolong Bikang",
+      "kabupaten": "Bangka Selatan",
+      "kecamatan": "Toboali",
+      "latitude_dms": "2°49'19.006\"S",
+      "longitude_dms": "106°25'35.063\"E",
+      "kapasitas_air_m3_detik": 0.03
+    },
+    {
+      "row": 15,
+      "nama": "Kolong ta",
+      "kabupaten": "Bangka Selatan",
+      "kecamatan": "Toboali",
+      "latitude_dms": "3°0'30.3\"S",
+      "longitude_dms": "106°29'57.37\"E",
+      "kapasitas_air_m3_detik": 0.04,
+      "catatan": "Nama ditranskripsikan sebagaimana tercetak pada tabel sumber; koordinat identik dengan Kolong Mendo."
+    },
+    {
+      "row": 16,
+      "nama": "Kolong Mendo",
+      "kabupaten": "Bangka Selatan",
+      "kecamatan": "Mendo",
+      "latitude_dms": "3°0'30.3\"S",
+      "longitude_dms": "106°29'57.37\"E",
+      "kapasitas_air_m3_detik": 0.1,
+      "catatan": "Kecamatan tercetak 'Mendo' dan koordinat identik dengan Kolong ta; identitas administratif perlu klarifikasi."
+    },
+    {
+      "row": 17,
+      "nama": "Embung Jernang",
+      "kabupaten": "Bangka Selatan",
+      "kecamatan": "Toboali",
+      "latitude_dms": "2°47'14.91\"S",
+      "longitude_dms": "106°10'31.66\"E",
+      "kapasitas_air_m3_detik": 0.02,
+      "catatan": "Nama tercantum sebagai potensi penyediaan air baku; statusnya sebagai kolong atau embung perlu verifikasi."
+    },
+    {
+      "row": 18,
+      "nama": "Kolong Kelubi",
+      "kabupaten": "Bangka Selatan",
+      "kecamatan": "Toboali",
+      "latitude_dms": "3°3'25.403\"S",
+      "longitude_dms": "106°29'57.37\"E",
+      "kapasitas_air_m3_detik": 0.1
+    },
+    {
+      "row": 19,
+      "nama": "Kolong Bacang",
+      "kabupaten": "Pangkalpinang",
+      "kecamatan": "Pangkalan Baru",
+      "latitude_dms": "2°7'22.559\"S",
+      "longitude_dms": "106°8'37.063\"E",
+      "kapasitas_air_m3_detik": 0.2,
+      "catatan": "Tabel mencantumkan Kecamatan Pangkalan Baru bersama Kota Pangkalpinang; administrasi perlu klarifikasi."
+    },
+    {
+      "row": 20,
+      "nama": "Kolong Pedindang",
+      "kabupaten": "Pangkalpinang",
+      "kecamatan": "Pedindang",
+      "latitude_dms": "2°8'54.087\"S",
+      "longitude_dms": "106°6'9.95\"E",
+      "kapasitas_air_m3_detik": 0.1
+    },
+    {
+      "row": 21,
+      "nama": "Kolong Pumpung",
+      "kabupaten": "Bangka Selatan",
+      "kecamatan": "Toboali",
+      "latitude_dms": "2°56'55.188\"S",
+      "longitude_dms": "106°27'10.842\"E",
+      "kapasitas_air_m3_detik": 0.12
+    },
+    {
+      "row": 22,
+      "nama": "Kolong Hijau",
+      "kabupaten": "Bangka Selatan",
+      "kecamatan": "Lubuk Besar",
+      "latitude_dms": "2°35'44.38\"S",
+      "longitude_dms": "106°45'6.881\"E",
+      "kapasitas_air_m3_detik": 0.02
+    },
+    {
+      "row": 23,
+      "nama": "Kolong Renge",
+      "kabupaten": "Bangka Selatan",
+      "kecamatan": "Toboali",
+      "latitude_dms": "3°1'6.079\"S",
+      "longitude_dms": "106°29'39.627\"E",
+      "kapasitas_air_m3_detik": 0.02
+    },
+    {
+      "row": 24,
+      "nama": "Kolong Mentabak",
+      "kabupaten": "Bangka Tengah",
+      "kecamatan": "Mendo Barat",
+      "latitude_dms": "2°6'36.163\"S",
+      "longitude_dms": "105°59'52.802\"E",
+      "kapasitas_air_m3_detik": 0.1
+    },
+    {
+      "row": 25,
+      "nama": "Kolong Gereja",
+      "kabupaten": "Bangka Tengah",
+      "kecamatan": "Lubuk Besar",
+      "latitude_dms": "2°38'57.556\"S",
+      "longitude_dms": "106°39'47.187\"E",
+      "kapasitas_air_m3_detik": 0.07
+    }
+  ],
+  "statistical_references": [
+    {
+      "kode_sumber": "pola-psda-ws-bangka-2022:ref:pangkalpinang",
+      "kabupaten": "Pangkalpinang",
+      "indikator": "Kolong lainnya ditetapkan untuk konservasi air",
+      "jumlah": 12,
+      "tahun_data": 2022,
+      "catatan": "Pernyataan pada bagian 3.3.1; bukan jumlah keseluruhan kolong dan tidak memiliki koordinat."
+    },
+    {
+      "kode_sumber": "pola-psda-ws-bangka-2022:ref:bangka-selatan",
+      "kabupaten": "Bangka Selatan",
+      "indikator": "Kolong lainnya ditetapkan untuk konservasi air",
+      "jumlah": 31,
+      "tahun_data": 2022,
+      "catatan": "Pernyataan pada bagian 3.3.1; bukan jumlah keseluruhan kolong dan tidak memiliki koordinat."
+    },
+    {
+      "kode_sumber": "pola-psda-ws-bangka-2022:ref:bangka-tengah",
+      "kabupaten": "Bangka Tengah",
+      "indikator": "Kolong lainnya ditetapkan untuk konservasi air",
+      "jumlah": 117,
+      "tahun_data": 2022,
+      "catatan": "Pernyataan pada bagian 3.3.1; bukan jumlah keseluruhan kolong dan tidak memiliki koordinat."
+    }
+  ]
+}
