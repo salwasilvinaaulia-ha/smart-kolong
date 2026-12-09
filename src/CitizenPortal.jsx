@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { CircleMarker, MapContainer, Popup, TileLayer, ZoomControl } from "react-leaflet";
 import { API_BASE_URL, apiRequest } from "./api.js";
+import { riskColorFor, riskColors, riskLabelFor } from "./mapMarkers.js";
 import "./Citizen.css";
 
 const menu = [
@@ -13,7 +14,6 @@ const menu = [
   ["Riwayat Laporan Saya", "▤"],
   ["Profil Saya", "○"],
 ];
-const riskColors = { Rendah: "#3d9361", Sedang: "#d9a13b", Tinggi: "#d65b57", "Belum dinilai": "#7f8e84" };
 const incidentTypes = [
   "Kerusakan pagar pengaman",
   "Tidak tersedia papan peringatan",
@@ -94,14 +94,15 @@ function CitizenMap({ rows, height = "420px", selected, onSelect }) {
             key={row.id}
             center={[Number(row.latitude), Number(row.longitude)]}
             radius={selected?.id === row.id ? 8 : 5}
-            pathOptions={{ color: "#fff", weight: 1.5, fillColor: riskColors[row.risiko] || riskColors["Belum dinilai"], fillOpacity: 0.9 }}
+            pathOptions={{ color: "#fff", weight: 1.5, fillColor: riskColorFor(row.risiko), fillOpacity: 0.9 }}
             eventHandlers={{ click: () => onSelect?.(row) }}
           >
             <Popup>
               <strong>{row.nama}</strong><br />
-              {row.kabupaten} · {row.kecamatan}<br />
+              Wilayah: {[row.kabupaten, row.kecamatan, row.desa].filter(Boolean).join(" · ") || "Belum diisi"}<br />
+              Koordinat: {row.latitude}, {row.longitude}<br />
               Kondisi: {row.kondisi || "Belum tersedia"}<br />
-              Risiko: {row.risiko || "Belum dinilai"}
+              Risiko: {riskLabelFor(row.risiko)}
             </Popup>
           </CircleMarker>
         ))}
@@ -416,7 +417,11 @@ export default function CitizenPortal({ user, onLogout }) {
           <section className="citizen-panel">
             <div className="citizen-panel-heading"><div><h2>Informasi kolong</h2><p>Informasi berikut bersumber dari data yang tersedia. Risiko “Belum dinilai” tidak berarti aman.</p></div></div>
             <div className="citizen-filter-row"><input aria-label="Cari kolong" placeholder="Cari nama, kabupaten, atau kecamatan..." value={search} onChange={(event) => setSearch(event.target.value)} /><select aria-label="Filter kabupaten kolong" value={regionFilter} onChange={(event) => setRegionFilter(event.target.value)}><option value="">Semua kabupaten</option>{regions.map((region) => <option key={region}>{region}</option>)}</select><select aria-label="Filter risiko kolong" value={riskFilter} onChange={(event) => setRiskFilter(event.target.value)}><option value="">Semua risiko</option>{Object.keys(riskColors).map((risk) => <option key={risk}>{risk}</option>)}</select></div>
-            <div className="citizen-lake-list">{filteredKolong.slice(0, 30).map((row) => <button type="button" className="citizen-lake-card" key={row.id} onClick={() => setSelectedKolong(row)}><span className="risk-marker" style={{ background: riskColors[row.risiko] || riskColors["Belum dinilai"] }} /><span><strong>{row.nama}</strong><small>{row.kecamatan} · {row.kabupaten}</small><small>Kondisi: {row.kondisi || "Belum tersedia"}</small></span><b>{row.risiko || "Belum dinilai"}</b></button>)}{filteredKolong.length > 30 && <p className="citizen-muted">Menampilkan 30 dari {number(filteredKolong.length)} hasil. Persempit pencarian untuk menemukan lokasi lain.</p>}{!filteredKolong.length && <p className="citizen-empty">Tidak ada kolong yang sesuai dengan filter.</p>}</div>
+            <div className="citizen-lake-list">{filteredKolong.slice(0, 30).map((row) => <button type="button" className="citizen-lake-card" key={row.id} onClick={() => setSelectedKolong(row)}>
+              <span className="risk-marker" style={{ background: riskColorFor(row.risiko) }} />
+              <span><strong>{row.nama}</strong><small>{row.kecamatan} · {row.kabupaten}</small><small>Kondisi: {row.kondisi || "Belum tersedia"}</small></span>
+              <b>{riskLabelFor(row.risiko)}</b>
+            </button>)}{filteredKolong.length > 30 && <p className="citizen-muted">Menampilkan 30 dari {number(filteredKolong.length)} hasil. Persempit pencarian untuk menemukan lokasi lain.</p>}{!filteredKolong.length && <p className="citizen-empty">Tidak ada kolong yang sesuai dengan filter.</p>}</div>
             {selectedKolong && <div className="citizen-detail"><button className="citizen-close" type="button" onClick={() => setSelectedKolong(null)} aria-label="Tutup detail">×</button><h3>{selectedKolong.nama}</h3><p>{selectedKolong.kecamatan} · {selectedKolong.kabupaten}</p><p>Kondisi: {selectedKolong.kondisi || "Belum tersedia"} · Risiko: {selectedKolong.risiko || "Belum dinilai"}</p><p>{selectedKolong.deskripsi || "Belum ada deskripsi tambahan yang dipublikasikan."}</p>{selectedKolong.foto_url && <img src={selectedKolong.foto_url} alt={`Dokumentasi ${selectedKolong.nama}`} />}{validPoint(selectedKolong) && <CitizenMap rows={[selectedKolong]} selected={selectedKolong} height="220px" />}</div>}
             <h3 className="citizen-subheading">Potensi pemanfaatan yang dipublikasikan</h3>
             <div className="citizen-potential-list">{data.potentials.length ? data.potentials.slice(0, 8).map((item) => <article key={item.id}><strong>{item.nama}</strong><span>{item.jenis} · {item.kolong_nama || "Lokasi belum ditentukan"}</span><p>{item.deskripsi || "Belum ada keterangan tambahan."}</p></article>) : <p className="citizen-empty">Belum ada potensi pemanfaatan yang dipublikasikan.</p>}</div>
@@ -523,5 +528,5 @@ function SafetyPage({ safety, risk }) {
 }
 
 function RiskLegend() {
-  return <div className="citizen-risk-legend">{Object.entries(riskColors).map(([label, color]) => <span key={label}><i style={{ background: color }} />{label}</span>)}</div>;
+  return <div className="citizen-risk-legend">{Object.entries(riskColors).map(([label, color]) => <span key={label}><i style={{ background: color }} />Risiko {label}</span>)}</div>;
 }

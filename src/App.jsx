@@ -16,6 +16,7 @@ import kolongHeroImage from "./assets/danau-kaolin-belitung.jpg";
 import { API_BASE_URL, apiRequest } from "./api.js";
 import AuthPage from "./AuthPage.jsx";
 import CitizenPortal from "./CitizenPortal.jsx";
+import { riskColorFor, riskLabelFor } from "./mapMarkers.js";
 
 const KOLONG_API_LIMIT = 10000;
 const SIKOLONG_SOURCE_URL =
@@ -99,6 +100,19 @@ function Icon({ name, size = 20, strokeWidth = 1.8 }) {
     <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
       {iconPaths[name] || iconPaths.leaf}
     </svg>
+  );
+}
+
+function MapRiskLegend({ markerCount }) {
+  return (
+    <div className="map-legend" aria-label="Legenda tingkat risiko">
+      <strong>TINGKAT RISIKO</strong>
+      <span><i className="low-dot" /> Rendah</span>
+      <span><i className="medium-dot" /> Sedang</span>
+      <span><i className="high-dot" /> Tinggi</span>
+      <span><i className="unknown-dot" /> Belum dinilai</span>
+      {markerCount !== undefined && <small>{formatNumber(markerCount)} marker tampil</small>}
+    </div>
   );
 }
 
@@ -958,6 +972,7 @@ function Dashboard({ data, apiError, kolong, reports, potentials, loading, onNav
             height="250px"
             emptyMessage={loading ? "Memuat koordinat dari API..." : apiError ? "Data peta gagal dimuat dari API." : "Belum ada koordinat lokasi dari database."}
           />
+          <MapRiskLegend />
           <div className="map-footer"><span>© OpenStreetMap contributors</span><span>{formatNumber(kolong.length)} titik dari basis data</span></div>
         </div>
         <div className="panel risk-panel">
@@ -1048,11 +1063,18 @@ function MapView({
         <ZoomControl position="topright" />
         <FitMapToRows rows={mappedRows} />
         {mappedRows.map((row) => (
-          <CircleMarker key={`${row.markerColor || "risk"}-${row.id}`} center={[Number(row.latitude), Number(row.longitude)]} radius={4} eventHandlers={{ click: () => onSelect?.(row) }} pathOptions={{ color: "#fff", weight: 1, fillColor: row.markerColor || (row.risiko === "Tinggi" ? "#d95d62" : row.risiko === "Sedang" ? "#e8a73c" : row.risiko === "Rendah" ? "#176b48" : "#89978d"), fillOpacity: 0.88 }}>
+          <CircleMarker
+            key={row.id}
+            center={[Number(row.latitude), Number(row.longitude)]}
+            radius={4}
+            eventHandlers={{ click: () => onSelect?.(row) }}
+            pathOptions={{ color: "#fff", weight: 1, fillColor: riskColorFor(row.risiko), fillOpacity: 0.88 }}
+          >
             <Popup>
               <strong>{row.nama}</strong><br />
-              {row.kabupaten || row.kolong_nama || "Wilayah belum diisi"}<br />
-              Risiko: {row.risiko || "Belum dinilai"}
+              Wilayah: {[row.kabupaten || row.kolong_nama, row.kecamatan, row.desa].filter(Boolean).join(" · ") || "Belum diisi"}<br />
+              Koordinat: {row.latitude}, {row.longitude}<br />
+              Risiko: {riskLabelFor(row.risiko)}
               {row.jenis_kolong && <><br />Potensi sumber: {row.jenis_kolong}</>}
               {row.koordinat_sumber && <><br />Koordinat sumber: {row.koordinat_sumber}</>}
               {pointOrigin(row) && <><br />{pointOrigin(row)}</>}
@@ -1118,82 +1140,95 @@ function AccessMap({
   const drawingPoints = draftPoints || [];
 
   return (
-    <div className="map-container access-map-container" style={{ height }}>
-      <MapContainer
-        center={selectedKolong ? [Number(selectedKolong.latitude), Number(selectedKolong.longitude)] : [-2.35, 106.1]}
-        zoom={selectedKolong ? 12 : 7}
-        zoomSnap={0.25}
-        scrollWheelZoom
-        doubleClickZoom={!isDrawing}
-        zoomControl={false}
-        preferCanvas
-        className="leaflet-map"
-      >
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
-        <ZoomControl position="topright" />
-        {!isDrawing && <FitMapToRows rows={boundsRows} />}
-        {selectedKolong && <FocusMapOnKolong row={selectedKolong} />}
-        {!isDrawing && validKolong.map((row) => (
-          <CircleMarker
-            key={`kolong-${row.id}`}
-            center={[Number(row.latitude), Number(row.longitude)]}
-            radius={4}
-            bubblingMouseEvents={false}
-            pathOptions={{ color: "#fff", weight: 1, fillColor: "#176b48", fillOpacity: 0.88 }}
-          >
-            <Popup>{row.nama}<br />{row.kabupaten}</Popup>
-          </CircleMarker>
-        ))}
-        {savedRoutes.map((route) => (
-          <Polyline
-            key={`route-${route.id}`}
-            positions={route.points.map((point) => [Number(point.latitude), Number(point.longitude)])}
-            pathOptions={{ color: accessRoadColor(route), weight: route.osm_way_id ? 3 : 5, opacity: route.osm_way_id ? 0.78 : 0.95 }}
-          >
-            <Popup>
-              <strong>{route.nama_jalan}</strong>
-              <br />Jenis jalan: {route.jenis_jalan || "Tidak diketahui"}
-              <br />Kondisi: {route.kondisi || (route.osm_way_id ? "Belum diverifikasi" : "Tidak diketahui")}
-              <br />Kolong tujuan: {route.kolong_nama || "Tidak ditautkan"}
-              {route.sumber_data && <><br />Sumber: {route.sumber_data}</>}
-              {route.tanggal_pengambilan && <><br />Diambil: {formatDate(route.tanggal_pengambilan)}</>}
-              {route.osm_timestamp && <><br />Snapshot OSM: {formatDate(route.osm_timestamp)}</>}
-              {route.osm_way_id && <><br /><a href={`https://www.openstreetmap.org/way/${route.osm_way_id}`} target="_blank" rel="noreferrer">Buka way {route.osm_way_id} di OpenStreetMap</a></>}
-            </Popup>
-          </Polyline>
-        ))}
-        {selectedKolong && (
-          <CircleMarker
-            center={[Number(selectedKolong.latitude), Number(selectedKolong.longitude)]}
-            radius={7}
-            bubblingMouseEvents={false}
-            pathOptions={{ color: "#fff", weight: 2, fillColor: "#176b48", fillOpacity: 1 }}
-          >
-            <Popup>Tujuan kolong: {selectedKolong.nama}</Popup>
-          </CircleMarker>
-        )}
-        {drawingPoints.length >= 2 && (
-          <Polyline
-            positions={drawingPoints.map((point) => [Number(point.latitude), Number(point.longitude)])}
-            pathOptions={{ color: "#d09528", weight: 5, opacity: 0.9 }}
+    <div className="access-map-layout">
+      <div className="map-container access-map-container" style={{ height }}>
+        <MapContainer
+          center={selectedKolong ? [Number(selectedKolong.latitude), Number(selectedKolong.longitude)] : [-2.35, 106.1]}
+          zoom={selectedKolong ? 12 : 7}
+          zoomSnap={0.25}
+          scrollWheelZoom
+          doubleClickZoom={!isDrawing}
+          zoomControl={false}
+          preferCanvas
+          className="leaflet-map"
+        >
+          <TileLayer
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
-        )}
-        {drawingPoints.map((point, index) => (
-          <CircleMarker
-            key={`draft-${index}`}
-            center={[Number(point.latitude), Number(point.longitude)]}
-            radius={5}
-            bubblingMouseEvents={false}
-            pathOptions={{ color: "#fff", weight: 2, fillColor: "#d09528", fillOpacity: 1 }}
-          >
-            <Popup>Titik jalur {index + 1}</Popup>
-          </CircleMarker>
-        ))}
-        {isDrawing && <MapClickToAddPoints onPointsChange={onDraftPointsChange} />}
-      </MapContainer>
+          <ZoomControl position="topright" />
+          {!isDrawing && <FitMapToRows rows={boundsRows} />}
+          {selectedKolong && <FocusMapOnKolong row={selectedKolong} />}
+          {!isDrawing && validKolong.map((row) => (
+            <CircleMarker
+              key={`kolong-${row.id}`}
+              center={[Number(row.latitude), Number(row.longitude)]}
+              radius={4}
+              bubblingMouseEvents={false}
+              pathOptions={{ color: "#fff", weight: 1, fillColor: riskColorFor(row.risiko), fillOpacity: 0.88 }}
+            >
+              <Popup>
+                <strong>{row.nama}</strong><br />
+                Wilayah: {[row.kabupaten, row.kecamatan, row.desa].filter(Boolean).join(" · ") || "Belum diisi"}<br />
+                Koordinat: {row.latitude}, {row.longitude}<br />
+                Risiko: {riskLabelFor(row.risiko)}
+              </Popup>
+            </CircleMarker>
+          ))}
+          {savedRoutes.map((route) => (
+            <Polyline
+              key={`route-${route.id}`}
+              positions={route.points.map((point) => [Number(point.latitude), Number(point.longitude)])}
+              pathOptions={{ color: accessRoadColor(route), weight: route.osm_way_id ? 3 : 5, opacity: route.osm_way_id ? 0.78 : 0.95 }}
+            >
+              <Popup>
+                <strong>{route.nama_jalan}</strong>
+                <br />Jenis jalan: {route.jenis_jalan || "Tidak diketahui"}
+                <br />Kondisi: {route.kondisi || (route.osm_way_id ? "Belum diverifikasi" : "Tidak diketahui")}
+                <br />Kolong tujuan: {route.kolong_nama || "Tidak ditautkan"}
+                {route.sumber_data && <><br />Sumber: {route.sumber_data}</>}
+                {route.tanggal_pengambilan && <><br />Diambil: {formatDate(route.tanggal_pengambilan)}</>}
+                {route.osm_timestamp && <><br />Snapshot OSM: {formatDate(route.osm_timestamp)}</>}
+                {route.osm_way_id && <><br /><a href={`https://www.openstreetmap.org/way/${route.osm_way_id}`} target="_blank" rel="noreferrer">Buka way {route.osm_way_id} di OpenStreetMap</a></>}
+              </Popup>
+            </Polyline>
+          ))}
+          {selectedKolong && (
+            <CircleMarker
+              center={[Number(selectedKolong.latitude), Number(selectedKolong.longitude)]}
+              radius={7}
+              bubblingMouseEvents={false}
+              pathOptions={{ color: "#fff", weight: 2, fillColor: riskColorFor(selectedKolong.risiko), fillOpacity: 1 }}
+            >
+              <Popup>
+                Tujuan kolong: {selectedKolong.nama}<br />
+                Wilayah: {[selectedKolong.kabupaten, selectedKolong.kecamatan, selectedKolong.desa].filter(Boolean).join(" · ") || "Belum diisi"}<br />
+                Koordinat: {selectedKolong.latitude}, {selectedKolong.longitude}<br />
+                Risiko: {riskLabelFor(selectedKolong.risiko)}
+              </Popup>
+            </CircleMarker>
+          )}
+          {drawingPoints.length >= 2 && (
+            <Polyline
+              positions={drawingPoints.map((point) => [Number(point.latitude), Number(point.longitude)])}
+              pathOptions={{ color: "#d09528", weight: 5, opacity: 0.9 }}
+            />
+          )}
+          {drawingPoints.map((point, index) => (
+            <CircleMarker
+              key={`draft-${index}`}
+              center={[Number(point.latitude), Number(point.longitude)]}
+              radius={5}
+              bubblingMouseEvents={false}
+              pathOptions={{ color: "#fff", weight: 2, fillColor: "#d09528", fillOpacity: 1 }}
+            >
+              <Popup>Titik jalur {index + 1}</Popup>
+            </CircleMarker>
+          ))}
+          {isDrawing && <MapClickToAddPoints onPointsChange={onDraftPointsChange} />}
+        </MapContainer>
+      </div>
+      <MapRiskLegend />
     </div>
   );
 }
@@ -1246,7 +1281,7 @@ function MapPage({ rows, meta, loading, apiError }) {
           <span><small>Marker tampil</small><strong>{formatNumber(visibleMarkerCount)}</strong></span>
         </div>
         <MapView rows={filtered} onSelect={setSelected} emptyMessage={emptyMessage} />
-        <div className="map-legend"><strong>TINGKAT RISIKO</strong><span><i className="low-dot" /> Rendah</span><span><i className="medium-dot" /> Sedang</span><span><i className="high-dot" /> Tinggi</span><span><i className="unknown-dot" /> Belum dinilai</span><small>{formatNumber(visibleMarkerCount)} marker tampil</small></div>
+        <MapRiskLegend markerCount={visibleMarkerCount} />
       </section>
       <aside className="panel map-details">
         <PanelTitle title="Detail lokasi" description={selected ? "Informasi dari data kolong" : "Pilih marker pada peta"} />
